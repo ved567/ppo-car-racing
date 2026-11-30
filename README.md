@@ -1,15 +1,24 @@
 # PPO Car Racing
 
-Train a reinforcement learning agent to drive from pixels in Gymnasium
-`CarRacing-v3`. A convolutional PPO policy sees four consecutive 84 × 84
-grayscale frames. It outputs steering and a signed pedal signal that maps to
-throttle or braking.
+I built a simulated race car that learns to steer, accelerate, and brake using
+only what it sees on screen. After learning from a camera-only driver's examples
+and fine-tuning in the simulator, it covered **59.2% of each test track on
+average, up from 39.8%**.
 
-## Improving PPO with driving demonstrations
+## PPO benchmark results
 
-**Track coverage rose from 39.8% to 59.2% on 10 held-out tracks.** The new
-policy covered more of the track on 8 of 10 seeds and raised average reward
-from 298.18 to 491.77.
+The improved car drove farther on **8 of 10 unseen tracks**. Both versions
+drove the same tracks with the same 1,000-step limit.
+
+| Metric | Original PPO | After imitation and fine-tuning |
+| --- | ---: | ---: |
+| Average portion of track covered | 39.8% | **59.2% (+19.4 percentage points)** |
+| Average simulator reward | 298.18 | **491.77** |
+| Completed test laps | 0/10 | 0/10 |
+
+![Paired track coverage for original and improved PPO on all 10 test tracks](ppo-track-coverage.png)
+
+## See the car drive
 
 [![PPO driving through a turn during the completed validation lap](ppo-imitation-demo.gif)](https://github.com/ved567/ppo-car-racing/releases/download/ppo-imitation/ppo-validation-lap.mp4)
 
@@ -17,12 +26,9 @@ from 298.18 to 491.77.
 [Watch the best held-out run](https://github.com/ved567/ppo-car-racing/releases/download/ppo-imitation/ppo-best-held-out-run.mp4) ·
 [Download per-track results](https://github.com/ved567/ppo-car-racing/releases/download/ppo-imitation/ppo-imitation-results.json)
 
-| PPO checkpoint | Mean track coverage | Mean reward | Completed test laps |
-| --- | ---: | ---: | ---: |
-| Original | 39.8% | 298.18 | 0/10 |
-| Imitation + PPO fine-tune | **59.2%** | **491.77** | 0/10 |
+## How it works
 
-The camera-only driver scores 39 paths from RGB pixels. I collected 5,728
+The learned driver uses four consecutive camera frames to decide how to steer, accelerate, or brake. The camera-only teacher scores 39 paths from RGB pixels. I collected 5,728
 state-action examples across 12 tracks, used them to teach the PPO policy
 the driver's steering and pedal actions, and then fine-tuned with 4,096
 simulator steps. I selected the checkpoint on four separate validation tracks,
