@@ -26,8 +26,10 @@ def policy_pixels(observation):
     return np.asarray(image)[..., None]
 
 
-def make_rgb_env(*, render_mode=None, video_dir=None):
-    env = gym.make(ENV_ID, render_mode=render_mode, continuous=True)
+def make_rgb_env(*, render_mode=None, video_dir=None, max_episode_steps=None):
+    env = gym.make(
+        ENV_ID, render_mode=render_mode, continuous=True, max_episode_steps=max_episode_steps
+    )
     if video_dir is not None:
         env = gym.wrappers.RecordVideo(
             env,
@@ -50,8 +52,10 @@ class TrackOutcome(gym.Wrapper):
         return observation, reward, terminated, truncated, info
 
 
-def make_env(*, render_mode=None, video_dir=None, measure_track=False):
-    env = make_rgb_env(render_mode=render_mode, video_dir=video_dir)
+def make_env(*, render_mode=None, video_dir=None, measure_track=False, max_episode_steps=None):
+    env = make_rgb_env(
+        render_mode=render_mode, video_dir=video_dir, max_episode_steps=max_episode_steps
+    )
     if measure_track:
         env = TrackOutcome(env)
     env = gym.wrappers.TransformObservation(

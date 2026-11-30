@@ -15,9 +15,11 @@ def episode_score(seed, reward, steps, info):
     }
 
 
-def vision_episode(seed, video_dir=None):
+def vision_episode(seed, max_episode_steps, video_dir=None):
     mode = "rgb_array" if video_dir else None
-    env = TrackOutcome(make_rgb_env(render_mode=mode, video_dir=video_dir))
+    env = TrackOutcome(make_rgb_env(
+        render_mode=mode, video_dir=video_dir, max_episode_steps=max_episode_steps
+    ))
     driver = VisionDriver()
     try:
         observation, _ = env.reset(seed=seed)
@@ -33,8 +35,8 @@ def vision_episode(seed, video_dir=None):
         env.close()
 
 
-def ppo_episodes(model, seeds):
-    env = make_vector_env(1, measure_track=True)
+def ppo_episodes(model, seeds, max_episode_steps):
+    env = make_vector_env(1, measure_track=True, max_episode_steps=max_episode_steps)
     try:
         for seed in seeds:
             env.seed(seed)
@@ -69,8 +71,9 @@ def benchmark_vision(args):
     seeds = range(args.seed, args.seed + args.episodes)
     vision = []
     ppo = []
-    for seed, ppo_episode in zip(seeds, ppo_episodes(model, seeds), strict=True):
-        vision.append(vision_episode(seed))
+    for ppo_episode in ppo_episodes(model, seeds, args.max_episode_steps):
+        seed = ppo_episode["seed"]
+        vision.append(vision_episode(seed, args.max_episode_steps))
         ppo.append(ppo_episode)
         print(f"Seed {seed}: vision {vision[-1]['track_coverage']:.1%}, "
               f"PPO {ppo_episode['track_coverage']:.1%}", flush=True)
@@ -78,13 +81,14 @@ def benchmark_vision(args):
         "environment": ENV_ID,
         "checkpoint": str(args.model),
         "checkpoint_timesteps": model.num_timesteps,
+        "max_episode_steps": args.max_episode_steps,
         "vision": summarize_track_outcomes(vision),
         "ppo": summarize_track_outcomes(ppo),
     }
     if args.record is not None:
         best = max(vision, key=lambda episode: (episode["lap_finished"], episode["track_coverage"]))
         report["vision_replay_seed"] = best["seed"]
-        replay = vision_episode(best["seed"], args.record)
+        replay = vision_episode(best["seed"], args.max_episode_steps, args.record)
         if replay != best:
             raise RuntimeError("Recorded episode did not reproduce the scored run")
     result = json.dumps(report, indent=2)

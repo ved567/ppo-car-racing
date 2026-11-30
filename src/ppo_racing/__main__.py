@@ -43,6 +43,8 @@ def main():
     compare.add_argument("model", type=Path, help="A locally trained PPO checkpoint.")
     compare.add_argument("--seed", type=seed_int, default=44_000, help="First benchmark track seed.")
     compare.add_argument("--episodes", type=positive_int, default=10)
+    compare.add_argument("--max-episode-steps", type=positive_int, default=1_000,
+                         help="Apply this step limit to both drivers.")
     compare.add_argument("--output", type=Path, help="Write scores to a JSON file.")
     compare.add_argument("--record", type=Path, help="Record the best vision-driver episode.")
 
