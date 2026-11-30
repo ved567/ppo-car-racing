@@ -5,6 +5,40 @@ Train a reinforcement learning agent to drive from pixels in Gymnasium
 grayscale frames. It outputs steering and a signed pedal signal that maps to
 throttle or braking.
 
+## Improving PPO with driving demonstrations
+
+**Track coverage rose from 39.8% to 59.2% on 10 held-out tracks.** The new
+policy covered more of the track on 8 of 10 seeds and raised average reward
+from 298.18 to 491.77.
+
+[![PPO driving through a turn during the completed validation lap](ppo-imitation-demo.gif)](https://github.com/ved567/ppo-car-racing/releases/download/ppo-imitation/ppo-validation-lap.mp4)
+
+[Watch the full validation lap](https://github.com/ved567/ppo-car-racing/releases/download/ppo-imitation/ppo-validation-lap.mp4) ·
+[Watch the best held-out run](https://github.com/ved567/ppo-car-racing/releases/download/ppo-imitation/ppo-best-held-out-run.mp4) ·
+[Download per-track results](https://github.com/ved567/ppo-car-racing/releases/download/ppo-imitation/ppo-imitation-results.json)
+
+| PPO checkpoint | Mean track coverage | Mean reward | Completed test laps |
+| --- | ---: | ---: | ---: |
+| Original | 39.8% | 298.18 | 0/10 |
+| Imitation + PPO fine-tune | **59.2%** | **491.77** | 0/10 |
+
+The camera-only driver scores 39 paths from RGB pixels. I collected 5,728
+state-action examples across 12 tracks, used them to teach the PPO policy
+the driver's steering and pedal actions, and then fine-tuned with 4,096
+simulator steps. I selected the checkpoint on four separate validation tracks,
+then tested both checkpoints on the same 10 held-out seeds (53000–53009)
+under Gymnasium's standard 1,000-step limit.
+
+The new policy completed a validation lap in 868 steps. Its best held-out
+run covered 92.6% of the track.
+
+After [installing](#install) and [training the original checkpoint](#train),
+reproduce the experiment:
+
+```sh
+python experiments/imitation_warm_start.py runs/seed-42/best_model.zip runs/ppo-imitation
+```
+
 ## Camera-only driving benchmark
 
 The camera-only driver identifies the gray road in the RGB frame, scores
