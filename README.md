@@ -5,6 +5,33 @@ Train a reinforcement learning agent to drive from pixels in Gymnasium
 grayscale frames. It outputs steering and a signed pedal signal that maps to
 throttle or braking.
 
+## Camera-only driving benchmark
+
+The camera-only driver identifies the gray road in the RGB frame, scores
+39 candidate paths by road coverage, and brakes for sharp turns. Both drivers
+use pixels for decisions. Gymnasium's track counters are used only to score
+lap completion and coverage.
+
+Both drivers ran on the same 10 held-out tracks (seeds 44000–44009) under each
+step limit. The 1,500-step run is a separate comparison with a longer time
+budget for both drivers.
+
+| Step limit | Camera-only laps | PPO laps | Camera-only coverage | PPO coverage |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 0/10 | 0/10 | 82.4% | 35.5% |
+| 1,500 | 2/10 | 0/10 | 87.0% | 35.5% |
+
+- [Watch a completed lap (MP4)](https://github.com/ved567/ppo-car-racing/releases/download/vision-benchmark/vision-completed-lap.mp4)
+- [Download the per-track results and replays](https://github.com/ved567/ppo-car-racing/releases/tag/vision-benchmark)
+
+Reproduce the comparison after training a PPO checkpoint:
+
+```sh
+ppo-racing compare-vision runs/seed-42/best_model.zip --seed 44000 --episodes 10
+ppo-racing compare-vision runs/seed-42/best_model.zip --seed 44000 --episodes 10 \
+  --max-episode-steps 1500 --output runs/vision-benchmark.json --record runs/vision-replay
+```
+
 ## Results and replays
 
 The main run trained for **1,001,472 simulator steps**. The best validation
