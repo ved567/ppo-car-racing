@@ -39,7 +39,14 @@ def main():
     display.add_argument("--watch", action="store_true", help="Open a simulator window.")
     display.add_argument("--record", type=Path, help="Save MP4s to a new directory. Install the video extra.")
 
-    for command in (train, evaluate):
+    compare = commands.add_parser("compare-vision", help="Compare PPO with the camera-only road follower.")
+    compare.add_argument("model", type=Path, help="A locally trained PPO checkpoint.")
+    compare.add_argument("--seed", type=seed_int, default=44_000, help="First benchmark track seed.")
+    compare.add_argument("--episodes", type=positive_int, default=10)
+    compare.add_argument("--output", type=Path, help="Write scores to a JSON file.")
+    compare.add_argument("--record", type=Path, help="Record the best vision-driver episode.")
+
+    for command in (train, evaluate, compare):
         command.add_argument("--device", default="cpu", help="PyTorch device, such as cpu or cuda.")
         command.add_argument("--threads", type=positive_int, default=2, help="PyTorch CPU threads.")
 
@@ -52,7 +59,10 @@ def main():
         else:
             if args.seed + args.episodes - 1 > 2**32 - 1:
                 parser.error("evaluation seeds exceed 4294967295")
-            from .evaluate import evaluate as run
+            if args.command == "compare-vision":
+                from .vision_benchmark import benchmark_vision as run
+            else:
+                from .evaluate import evaluate as run
         run(args)
     except (ValueError, FileExistsError, FileNotFoundError) as error:
         parser.error(str(error))

@@ -26,7 +26,7 @@ def policy_pixels(observation):
     return np.asarray(image)[..., None]
 
 
-def make_env(*, render_mode=None, video_dir=None):
+def make_rgb_env(*, render_mode=None, video_dir=None):
     env = gym.make(ENV_ID, render_mode=render_mode, continuous=True)
     if video_dir is not None:
         env = gym.wrappers.RecordVideo(
@@ -35,7 +35,25 @@ def make_env(*, render_mode=None, video_dir=None):
             episode_trigger=lambda episode: episode == 0,
             disable_logger=True,
         )
-    env = RacingControls(env)
+    return RacingControls(env)
+
+
+class TrackOutcome(gym.Wrapper):
+    """Read the simulator's lap and coverage counters for evaluation only."""
+
+    def step(self, action):
+        observation, reward, terminated, truncated, info = self.env.step(action)
+        if terminated or truncated:
+            track = self.env.unwrapped
+            info["track_coverage"] = track.tile_visited_count / len(track.track)
+            info["lap_finished"] = bool(info.get("lap_finished", False))
+        return observation, reward, terminated, truncated, info
+
+
+def make_env(*, render_mode=None, video_dir=None, measure_track=False):
+    env = make_rgb_env(render_mode=render_mode, video_dir=video_dir)
+    if measure_track:
+        env = TrackOutcome(env)
     env = gym.wrappers.TransformObservation(
         env, policy_pixels, Box(0, 255, shape=(84, 84, 1), dtype=np.uint8)
     )
