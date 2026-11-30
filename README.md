@@ -5,6 +5,24 @@ Train a reinforcement learning agent to drive from pixels in Gymnasium
 grayscale frames. It outputs steering and a signed pedal signal that maps to
 throttle or braking.
 
+## Results and replays
+
+The main run trained for **1,001,472 simulator steps**. The best validation
+checkpoint, saved at step 225,000, scored **343.63** mean reward versus **−41.49**
+for a random driver on the same 10 benchmark tracks. It finished **0 of 10 laps**
+and reached **94.3% track coverage** on its best attempt.
+
+| Follow-up experiment | Tracks | Original | Experiment |
+| --- | ---: | ---: | ---: |
+| Continued PPO training (mean reward) | 10 | 343.63 | 254.85 |
+| Off-track penalty (mean coverage) | 5 fresh | 33.7% | 33.3% |
+| 25% less throttle at evaluation (mean coverage) | 10 fresh | 27.7% | 31.3% |
+
+- [Watch the 94.3% run (MP4)](https://github.com/ved567/ppo-car-racing/releases/download/v0.1.0/ppo-seed-20007.mp4)
+- [Watch the reduced-throttle example (MP4)](https://github.com/ved567/ppo-car-racing/releases/download/v0.1.0/reduced-throttle-seed-42000.mp4)
+- [Download all 12 replays and four per-track reports](https://github.com/ved567/ppo-car-racing/releases/tag/v0.1.0)
+- [Main benchmark data (JSON)](https://github.com/ved567/ppo-car-racing/releases/download/v0.1.0/main-benchmark.json)
+
 ## Install
 
 Use Python 3.11–3.13. These commands use macOS or Linux shell syntax.
