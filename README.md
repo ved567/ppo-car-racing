@@ -5,6 +5,8 @@ only what it sees on screen. After learning from a camera-only driver's examples
 and fine-tuning in the simulator, it covered **59.2% of each test track on
 average, up from 39.8%**.
 
+<a name="improving-ppo-with-driving-demonstrations"></a>
+
 ## PPO benchmark results
 
 The improved car drove farther on **8 of 10 unseen tracks**. Both versions
@@ -28,8 +30,9 @@ drove the same tracks with the same 1,000-step limit.
 
 ## How it works
 
-The learned driver uses four consecutive camera frames to decide how to steer, accelerate, or brake. The camera-only teacher scores 39 paths from RGB pixels. I collected 5,728
-state-action examples across 12 tracks, used them to teach the PPO policy
+The learned driver uses four consecutive camera frames to decide how to steer,
+accelerate, or brake. The camera-only teacher scores 39 paths from RGB pixels.
+I collected 5,728 driving examples across 12 tracks and used them to teach the PPO policy
 the driver's steering and pedal actions, and then fine-tuned with 4,096
 simulator steps. I selected the checkpoint on four separate validation tracks,
 then tested both checkpoints on the same 10 held-out seeds (53000–53009)
